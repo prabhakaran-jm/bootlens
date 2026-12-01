@@ -10,7 +10,6 @@ from bootlens.cli import main
 
 COMMANDS = [
     ["preflight"],
-    ["analyse", "--contract", "contract.yaml", "--startup", "startup.build"],
     ["run", "--contract", "contract.yaml", "--startup", "startup.build", "--variant", "baseline"],
     ["qualify", "--baseline", "baseline-id"],
     ["compare", "--baseline", "baseline-id", "--candidate", "candidate-id"],
@@ -58,8 +57,8 @@ def test_invalid_json_arguments(capsys):
 def test_module_help():
     result = subprocess.run([sys.executable, "-m", "bootlens", "--help"], capture_output=True, text=True, timeout=10)
     assert result.returncode == 0
-    for args in COMMANDS:
-        assert args[0] in result.stdout
+    for name in ["analyse", *(args[0] for args in COMMANDS)]:
+        assert name in result.stdout
 
 
 def test_module_version():

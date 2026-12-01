@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bootlens:run:v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "variant": {
+      "enum": [
+        "baseline",
+        "faulty",
+        "corrected",
+        "delayed",
+        "missing",
+        "early-launch"
+      ]
+    },
+    "source_kind": {
+      "enum": [
+        "actual_qnx",
+        "synthetic_fixture",
+        "unavailable"
+      ]
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "config_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "ifs_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "initial_disk_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target_arch": {
+      "enum": [
+        "x86_64"
+      ]
+    },
+    "tools": {
+      "type": "object",
+      "properties": {
+        "sdk": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qcc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mkifs": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mkqnximage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dumpifs": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qemu": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sdk",
+        "qcc",
+        "mkifs",
+        "mkqnximage",
+        "dumpifs",
+        "qemu"
+      ],
+      "additionalProperties": false
+    },
+    "vm": {
+      "type": "object",
+      "properties": {
+        "acceleration": {
+          "enum": [
+            "kvm"
+          ]
+        },
+        "cpu": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "vcpus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "ram_mib": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 65536
+        },
+        "network": {
+          "enum": [
+            "none",
+            "isolated-user"
+          ]
+        }
+      },
+      "required": [
+        "acceleration",
+        "cpu",
+        "vcpus",
+        "ram_mib",
+        "network"
+      ],
+      "additionalProperties": false
+    },
+    "fixture_family": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "raw_serial": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "runner": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "completed",
+            "timeout",
+            "launch_error",
+            "interrupted",
+            "overflow",
+            "unavailable",
+            "internal_error"
+          ]
+        },
+        "cleanup": {
+          "enum": [
+            "COMPLETE",
+            "FAILED",
+            "NOT_STARTED"
+          ]
+        },
+        "returncode": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "cleanup",
+        "returncode"
+      ],
+      "additionalProperties": false
+    },
+    "parser_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:bootlens:event:v1"
+      },
+      "maxItems": 1024
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "INVALID_INPUT",
+              "INVALID_SCHEMA",
+              "UNSUPPORTED_SCHEMA_VERSION",
+              "DUPLICATE_SERVICE_ID",
+              "DUPLICATE_ENDPOINT",
+              "DUPLICATE_LAUNCH",
+              "INVALID_DEPENDENCY",
+              "DEPENDENCY_CYCLE",
+              "REQUIRED_PREREQUISITE_OPTIONAL",
+              "INVALID_PATH",
+              "INPUT_LIMIT_EXCEEDED",
+              "UNSUPPORTED_STARTUP",
+              "MISSING_LAUNCH",
+              "AMBIGUOUS_LAUNCH",
+              "UNMATCHED_LAUNCH",
+              "MISSING_BARRIER",
+              "AMBIGUOUS_BARRIER",
+              "UNMAPPED_OPERATION",
+              "DEPENDENCY_ORDER_VIOLATION",
+              "INVALID_PLAN",
+              "INVALID_EVIDENCE",
+              "INCOMPLETE_EVIDENCE",
+              "IDENTITY_MISMATCH",
+              "ARTIFACT_MISMATCH",
+              "RUNNER_ERROR",
+              "SYNTHETIC_EVIDENCE",
+              "BASELINE_REQUIRED",
+              "BASELINE_NOT_QUALIFIED",
+              "INCOMPATIBLE_COMPARISON",
+              "CANDIDATE_REGRESSION",
+              "FUNCTIONAL_RESPONSE_OK",
+              "INVALID_RESPONSE",
+              "IPC_TIMEOUT",
+              "MISSING_SERVICE",
+              "PREREQUISITE_FAILED",
+              "LAUNCH_ERROR",
+              "DISCOVERY_ERROR",
+              "DISCOVERY_STALLED",
+              "INVALID_PROTOCOL",
+              "IPC_ERROR",
+              "PROBE_CRASH",
+              "PROBE_RESULT_INVALID",
+              "SCENARIO_TIMEOUT",
+              "CLEANUP_ERROR",
+              "INTERNAL_ERROR"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "INFO",
+              "WARNING",
+              "ERROR"
+            ]
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "line_start": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "line_end": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                }
+              },
+              "required": [
+                "path",
+                "line_start",
+                "line_end"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 1024
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "blocking": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "service_id",
+          "source_refs",
+          "message",
+          "blocking"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1024
+    },
+    "host_timestamps": {
+      "type": "object",
+      "properties": {
+        "started_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ended_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "started_utc",
+        "ended_utc"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "scenario_id",
+    "variant",
+    "source_kind",
+    "contract_sha256",
+    "config_sha256",
+    "manifest_sha256",
+    "ifs_sha256",
+    "initial_disk_sha256",
+    "target_arch",
+    "tools",
+    "vm",
+    "fixture_family",
+    "plan_sha256",
+    "raw_serial",
+    "runner",
+    "parser_version",
+    "events",
+    "diagnostics",
+    "host_timestamps"
+  ],
+  "additionalProperties": false
+}

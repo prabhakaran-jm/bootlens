@@ -1,0 +1,7 @@
+# Controlled grammar example, not a complete bootable QNX image.
+[+script] .script = {
+    /proc/boot/bl-config healthy &
+    # bootlens:ready config
+    /proc/boot/bl-worker healthy &
+    # bootlens:ready worker
+}

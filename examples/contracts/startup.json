@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "scenario_id": "startup-readiness",
+  "services": [
+    {
+      "id": "config",
+      "launch": "/proc/boot/bl-config",
+      "requires": [],
+      "required": true,
+      "probe": {
+        "type": "qnx-ipc-v1",
+        "endpoint": "bootlens/config",
+        "request": 21,
+        "expected": 42,
+        "discovery_ms": 2000,
+        "ipc_ms": 1000
+      }
+    },
+    {
+      "id": "worker",
+      "launch": "/proc/boot/bl-worker",
+      "requires": [
+        "config"
+      ],
+      "required": true,
+      "probe": {
+        "type": "qnx-ipc-v1",
+        "endpoint": "bootlens/worker",
+        "request": 21,
+        "expected": 42,
+        "discovery_ms": 2000,
+        "ipc_ms": 1000
+      }
+    }
+  ],
+  "policy": {
+    "require_baseline": true,
+    "scenario_timeout_ms": 15000
+  }
+}

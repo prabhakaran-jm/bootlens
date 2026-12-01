@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "run_id": "00000000-0000-4000-8000-000000000001",
+  "scenario_id": "startup-readiness",
+  "variant": "baseline",
+  "source_kind": "synthetic_fixture",
+  "contract_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "config_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "ifs_sha256": null,
+  "initial_disk_sha256": null,
+  "target_arch": "x86_64",
+  "tools": {
+    "sdk": null,
+    "qcc": null,
+    "mkifs": null,
+    "mkqnximage": null,
+    "dumpifs": null,
+    "qemu": null
+  },
+  "vm": {
+    "acceleration": "kvm",
+    "cpu": "synthetic-placeholder",
+    "vcpus": 2,
+    "ram_mib": 1024,
+    "network": "none"
+  },
+  "fixture_family": "startup-fixture",
+  "plan_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "raw_serial": {
+    "path": null,
+    "sha256": null
+  },
+  "runner": {
+    "outcome": "unavailable",
+    "cleanup": "NOT_STARTED",
+    "returncode": null
+  },
+  "parser_version": 1,
+  "events": [
+    {
+      "v": 1,
+      "run_id": "00000000-0000-4000-8000-000000000001",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seq": 1,
+      "kind": "run_begin",
+      "contract_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "config_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "v": 1,
+      "run_id": "00000000-0000-4000-8000-000000000001",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seq": 2,
+      "kind": "service_launch",
+      "service_id": "config"
+    },
+    {
+      "v": 1,
+      "run_id": "00000000-0000-4000-8000-000000000001",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seq": 3,
+      "kind": "channel_found",
+      "service_id": "config"
+    },
+    {
+      "v": 1,
+      "run_id": "00000000-0000-4000-8000-000000000001",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seq": 4,
+      "kind": "readiness",
+      "service_id": "config",
+      "verdict": "PASS",
+      "reason": "FUNCTIONAL_RESPONSE_OK",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "v": 1,
+      "run_id": "00000000-0000-4000-8000-000000000001",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seq": 5,
+      "kind": "service_launch",
+      "service_id": "worker"
+    },
+    {
+      "v": 1,
+      "run_id": "00000000-0000-4000-8000-000000000001",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seq": 6,
+      "kind": "channel_found",
+      "service_id": "worker"
+    },
+    {
+      "v": 1,
+      "run_id": "00000000-0000-4000-8000-000000000001",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seq": 7,
+      "kind": "readiness",
+      "service_id": "worker",
+      "verdict": "PASS",
+      "reason": "FUNCTIONAL_RESPONSE_OK",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "v": 1,
+      "run_id": "00000000-0000-4000-8000-000000000001",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seq": 8,
+      "kind": "run_end",
+      "summary": "PASS",
+      "cleanup": "COMPLETE"
+    }
+  ],
+  "diagnostics": [],
+  "host_timestamps": {
+    "started_utc": null,
+    "ended_utc": null
+  }
+}

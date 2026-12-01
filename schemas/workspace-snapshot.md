@@ -1,0 +1,18 @@
+# Workspace snapshots and input digests — v1 (M2.3)
+
+`bootlens.workspace.snapshot_inputs(workspace, contract, startup)` returns a frozen `InputSnapshot`. The contract and each startup file are immutable byte snapshots. `contract` returns a new decoded dictionary on each access. The loader validates the contract with M2.2; no startup grammar or readiness decision is implemented here.
+
+## Input boundary
+
+- Linux/WSL2 with `/proc/self/fd`, `O_PATH`, and descriptor-relative file operations is required. The workspace root is selected and trusted by the local developer. Absolute paths under its canonical root and normalized relative paths are accepted. Explicit `..` components, control characters, backslashes, unsupported suffixes, duplicate startup paths, and empty selections are rejected.
+- Contract suffixes: `.json`, `.yaml`, `.yml`. Startup suffixes: `.build`, `.sh` (case-sensitive). These are the MVP file types, not a general QNX file-type detector. All selected files must be single-link regular files. All symlinks below the root, including internal links, and files with multiple hard links are rejected as a conservative restriction.
+- Traverse each directory via a descriptor with `O_DIRECTORY|O_NOFOLLOW`. Pin the final inode with `O_PATH|O_NOFOLLOW`, check type/size, then open that inode through `/proc/self/fd` for data. Compare inode, size, mode, link count, mtime and ctime before and after reading. Close all descriptors. Reads are bounded to 256 KiB per file; at most 32 files including the contract; 4096 bytes per LF-delimited line. UTF-8 must be valid and NUL is rejected. Startup source may contain unsupported or dangerous-looking statements as data: M2.4 diagnoses them, never executes them.
+- This is not a sandbox against a privileged or hostile local writer, mount replacement, concurrent ancestor moves or filesystem-specific metadata manipulation. The selected workspace must be developer-controlled. Mutation detection is best-effort, not an atomic multi-file transaction. The snapshot remains authoritative even if source files are edited or deleted after capture. Subsequent stages must consume snapshot bytes, not reread the original paths; disk materialization in the private run directory belongs to M4.
+
+## Digests
+
+Canonical JSON uses UTF-8, sorted object keys, compact separators, no NaN or infinity, and preserves arrays. `contract_sha256` hashes canonical validated contract bytes, so equivalent JSON/YAML can have the same digest. `config_sha256` hashes canonical JSON of a list of `{path, sha256}` objects sorted by normalized workspace-relative path. Each hash covers exact startup bytes. Startup files are processed in that same lexical path order, preserving byte/line order within each file. Multiple selected files therefore have deterministic analysis order rather than an implicit shell ordering; executable plan ordering must be bound and validated in M4.
+
+`input_manifest` records schema version 1, planned parser grammar version 1, raw contract path/hash, canonical contract hash, configuration hash and the startup manifest. `input_manifest_sha256` hashes its canonical JSON. It is NOT the eventual build-input `manifest_sha256`: M4 must add the source-to-plan mapping, binary/build inputs and artifact binding. Digests identify content; they do not authenticate its author or prove runtime execution. A raw byte or pathname change can alter input identity without changing the semantic contract hash.
+
+Diagnostics use frozen v1 codes `INVALID_PATH`, `INVALID_INPUT`, and `INPUT_LIMIT_EXCEEDED`; contract semantic errors are propagated. No new dependencies, CLI commands, QNX execution or writes to the workspace are introduced.

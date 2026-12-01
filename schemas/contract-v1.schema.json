@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bootlens:contract:v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "launch": {
+            "type": "string",
+            "pattern": "^/proc/boot/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+            },
+            "uniqueItems": true,
+            "maxItems": 31
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "probe": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "qnx-ipc-v1"
+              },
+              "endpoint": {
+                "type": "string",
+                "pattern": "^bootlens/[a-z][a-z0-9_-]{0,31}$",
+                "maxLength": 41
+              },
+              "request": {
+                "type": "integer",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "expected": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              "discovery_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "ipc_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "type",
+              "endpoint",
+              "request",
+              "expected",
+              "discovery_ms",
+              "ipc_ms"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "launch",
+          "requires",
+          "required",
+          "probe"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "require_baseline": {
+          "type": "boolean",
+          "const": true
+        },
+        "scenario_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120000
+        }
+      },
+      "required": [
+        "require_baseline",
+        "scenario_timeout_ms"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "services",
+    "policy"
+  ],
+  "additionalProperties": false
+}
