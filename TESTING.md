@@ -1,6 +1,6 @@
 # Testing BootLens
 
-## Host smoke tests (M1.9)
+## Host regression tests (M2.7)
 
 Activate the virtual environment and install using README.md. Run:
 
@@ -11,7 +11,7 @@ bootlens --help
 python -m pytest -q
 ```
 
-Expected: package version 0.1.0 and 22 passing tests. Verify all seven unimplemented commands return 2, including `gate`, with no release authorisation. JSON error tests use an original synthetic scaffold fixture, not actual QNX evidence. These tests do not verify native service readiness, startup parsing, evidence validation or release policy.
+Expected: package version 0.1.0 and all collected tests passing. Verify the six remaining unimplemented commands return 2, including `gate`, with no release authorisation. Static analysis tests exercise selected inputs and diagnostics only; they do not verify native readiness, runtime evidence validation or release policy. JSON fixtures are synthetic, not actual QNX evidence.
 
 ## Future test layers
 

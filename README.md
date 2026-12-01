@@ -4,7 +4,13 @@ BootLens is a development project for explicit startup dependency and functional
 
 ## Current status
 
-Development scaffold only. None of the verification commands implements production behaviour yet. The commands deliberately return exit code 2, and their temporary JSON error envelope is not the production evidence schema. Help and version commands return 0. No QNX evaluation results are included.
+Static analysis is available for the documented limited grammar. All other verification commands deliberately return exit code 2; no release approval is implemented. Help and version commands return 0. No QNX evaluation results are included.
+
+```bash
+bootlens analyse --contract examples/contracts/startup.json --startup examples/startup/healthy.sh --json
+```
+
+See [static analysis CLI](schemas/static-analysis.md) for scope and exit codes. Static success is not runtime readiness or release approval.
 
 Specifications: [requirements](requirements.md), [design](design.md), [tasks](tasks.md), version 0.2.0.
 
