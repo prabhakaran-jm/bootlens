@@ -1,0 +1,2 @@
+# Schema validation tests only; runtime remains unchanged.
+jsonschema==4.26.0
