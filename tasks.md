@@ -1,12 +1,12 @@
 # BootLens — Development Task Breakdown
 
-- Version: 0.2.0 (revised for joint approval)
+- Version: 0.2.0 (approved; progress updated)
 - Date: 2026-12-01
-- Milestone: M1.8
+- Milestone: M2.8
 - Requirements: `requirements.md` v0.2.0, SHA-256 `9229ca374cc57047889517b4789593cc93b234e4752fa9d602fce199f3862b6a`
 - Design: `design.md` v0.2.0, SHA-256 `8d84ac72eeb36a1d5104366561ec2cf1b4e4df36384ee286eb706d865c4cef69`
 - Target: licensed QNX SDP 8.0 x86-64, QEMU 8.2.2/KVM, Ubuntu 24.04 WSL2
-- Status: Prior feasibility records retained locally; production code not yet implemented.
+- Status: Foundation and static analysis complete; native execution and release verification pending.
 
 ## 1. Execution rules
 
@@ -27,21 +27,21 @@
 - [x] M1.5 — Local feasibility records preserved; details remain outside Git.
 - [x] M1.6 — Requirements draft copied; revised version pending approval.
 - [x] M1.7 — Design draft copied; revised version pending approval at M1.8.
-- [ ] M1.8 [P0] — Review the requirements, design and this task plan together; record approval, traceability, open decisions and any amended hashes. **Depends:** M1.6, M1.7. **Accept:** source hashes match; all P0 criteria have tasks; resolve blocking specification contradictions before coding; distinguish M0 facts from proposed features.
-- [ ] M1.9 [P0] — Scaffold repository and host tests. **Depends:** M1.8. **Deliver:** design §2.1 directories, `pyproject.toml`, pinned validated PyYAML/pytest dependencies, source package, CLI skeleton, original smoke fixtures, `.gitignore`, README and initial TESTING.md. **Accept:** isolated venv install, import/CLI smoke test and pytest succeed without SDK; ignore checks cover private outputs, keys, images and caches; no real logs or proprietary artifacts staged.
-- [ ] M1.10 [P0] — Initial reviewed source-only commit and push to `main`. **Depends:** M1.9. **Accept:** inspect staged paths/diff, commit with configured identity, push and verify remote branch and clean local tree. No automatic public visibility changes.
-- [ ] M1.11 [P0] — Foundation checkpoint. **Depends:** M1.10. **Accept:** clean checkout can install and run host smoke tests; spec versions and scope recorded; private work root separated. NFR-01, NFR-04, NFR-05, NFR-06.
+- [x] M1.8 [P0] — Review the requirements, design and this task plan together; record approval, traceability, open decisions and any amended hashes. **Depends:** M1.6, M1.7. **Accept:** source hashes match; all P0 criteria have tasks; resolve blocking specification contradictions before coding; distinguish M0 facts from proposed features.
+- [x] M1.9 [P0] — Scaffold repository and host tests. **Depends:** M1.8. **Deliver:** design §2.1 directories, `pyproject.toml`, pinned validated PyYAML/pytest dependencies, source package, CLI skeleton, original smoke fixtures, `.gitignore`, README and initial TESTING.md. **Accept:** isolated venv install, import/CLI smoke test and pytest succeed without SDK; ignore checks cover private outputs, keys, images and caches; no real logs or proprietary artifacts staged.
+- [x] M1.10 [P0] — Initial reviewed source-only commit and push to `main`. **Depends:** M1.9. **Accept:** inspect staged paths/diff, commit with configured identity, push and verify remote branch and clean local tree. No automatic public visibility changes.
+- [x] M1.11 [P0] — Foundation checkpoint. **Depends:** M1.10. **Accept:** clean checkout can install and run host smoke tests; spec versions and scope recorded; private work root separated. NFR-01, NFR-04, NFR-05, NFR-06.
 
 ## 3. M2 — Contracts, conservative parser and dependency graph
 
-- [ ] M2.1 [P0] — Freeze versioned contract, native event and run schemas, reason/diagnostic codes and shared protocol fixtures before producer/consumer implementation. **Depends:** M1.11. **Accept:** valid example contract, exact scalar types, explicit required fields, stable diagnostic sort; document runtime rules not expressible in JSON Schema; exact event fields/reasons and summary/cleanup in design §7.1.1; reject require_baseline false; shared golden positive/negative JSON fixtures and schema review. (AC-01.1–01.3)
-- [ ] M2.2 [P0] — Strict JSON/restricted YAML loader and bounded validation. **Depends:** M2.1. **Accept:** reject duplicates, aliases, anchors, tags, unknown fields, invalid UTF-8/NUL, nonfinite numbers, invalid IDs/endpoints/launches, unsupported probes, invalid int/deadline bounds, unknown dependencies, invalid prerequisite closure and excessive size/depth; no host execution. (AC-01.1–01.4; NFR-03)
-- [ ] M2.3 [P0] — Workspace path validation, immutable input snapshots and canonical digests. **Depends:** M2.1. **Accept:** reject path escapes, escaping symlinks, nonregular/oversize files and unsupported types; digest sorted normalized path/hash manifest and canonical contract; changes detectable; input never executed. (AC-01.3–01.4; NFR-03, NFR-08)
-- [ ] M2.4 [P0] — Implement grammar v1 for selected buildfile script blocks and plain startup fragments. **Depends:** M2.3. **Accept:** launch paths, literal argv, background flags, waitfor, reserved BootLens barrier annotations, comments, line provenance; unsupported constructs reported, not evaluated; validate controlled script syntax against installed mkifs during M4. (AC-02.1–02.3)
-- [ ] M2.5 [P0] — Bind launch records to explicit contracts and classify coverage. **Depends:** M2.2, M2.4. **Accept:** missing/duplicate/ambiguous mappings and unknown in-scope statements block acceptance; out-of-scope sources labelled; waitfor not readiness; no inferred edges from sequential text. (AC-02.2–02.4; AC-03.4)
-- [ ] M2.6 [P0] — Construct deterministic graph and diagnostics. **Depends:** M2.5. **Accept:** prerequisite-to-consumer edges, unmatched launch nodes, Kahn ordering, stable DFS cycle witness, unresolved required dependencies and source references; no invented order for cyclic nodes. (AC-03.1–03.2, AC-03.4)
-- [ ] M2.7 [P0] — Implement `analyse` CLI with JSON and static-only verdicts. **Depends:** M2.6. **Accept:** correct fixtures, blocking static diagnostics, unknown coverage, stable ordering; machine-readable stdout only with JSON, human diagnostics stderr; never label static success a release PASS. (AC-02.1–02.4; AC-03.1–03.2, AC-03.4; AC-09.5)
-- [ ] M2.8 [P0] — Static analysis checkpoint. **Depends:** M2.7. **Accept:** all M2 host tests pass in clean environment; original valid/invalid fixtures, negative security and deterministic-output tests; R-01/R-02 and static R-03 criteria traced. Runtime AC-03.3 remains open until M4.
+- [x] M2.1 [P0] — Freeze versioned contract, native event and run schemas, reason/diagnostic codes and shared protocol fixtures before producer/consumer implementation. **Depends:** M1.11. **Accept:** valid example contract, exact scalar types, explicit required fields, stable diagnostic sort; document runtime rules not expressible in JSON Schema; exact event fields/reasons and summary/cleanup in design §7.1.1; reject require_baseline false; shared golden positive/negative JSON fixtures and schema review. (AC-01.1–01.3)
+- [x] M2.2 [P0] — Strict JSON/restricted YAML loader and bounded validation. **Depends:** M2.1. **Accept:** reject duplicates, aliases, anchors, tags, unknown fields, invalid UTF-8/NUL, nonfinite numbers, invalid IDs/endpoints/launches, unsupported probes, invalid int/deadline bounds, unknown dependencies, invalid prerequisite closure and excessive size/depth; no host execution. (AC-01.1–01.4; NFR-03)
+- [x] M2.3 [P0] — Workspace path validation, immutable input snapshots and canonical digests. **Depends:** M2.1. **Accept:** reject path escapes, escaping symlinks, nonregular/oversize files and unsupported types; digest sorted normalized path/hash manifest and canonical contract; changes detectable; input never executed. (AC-01.3–01.4; NFR-03, NFR-08)
+- [x] M2.4 [P0] — Implement grammar v1 for selected buildfile script blocks and plain startup fragments. **Depends:** M2.3. **Accept:** launch paths, literal argv, background flags, waitfor, reserved BootLens barrier annotations, comments, line provenance; unsupported constructs reported, not evaluated; validate controlled script syntax against installed mkifs during M4. (AC-02.1–02.3)
+- [x] M2.5 [P0] — Bind launch records to explicit contracts and classify coverage. **Depends:** M2.2, M2.4. **Accept:** missing/duplicate/ambiguous mappings and unknown in-scope statements block acceptance; out-of-scope sources labelled; waitfor not readiness; no inferred edges from sequential text. (AC-02.2–02.4; AC-03.4)
+- [x] M2.6 [P0] — Construct deterministic graph and diagnostics. **Depends:** M2.5. **Accept:** prerequisite-to-consumer edges, unmatched launch nodes, Kahn ordering, stable DFS cycle witness, unresolved required dependencies and source references; no invented order for cyclic nodes. (AC-03.1–03.2, AC-03.4)
+- [x] M2.7 [P0] — Implement `analyse` CLI with JSON and static-only verdicts. **Depends:** M2.6. **Accept:** correct fixtures, blocking static diagnostics, unknown coverage, stable ordering; machine-readable stdout only with JSON, human diagnostics stderr; never label static success a release PASS. (AC-02.1–02.4; AC-03.1–03.2, AC-03.4; AC-09.5)
+- [x] M2.8 [P0] — Static analysis checkpoint. **Depends:** M2.7. **Accept:** all M2 host tests pass in clean environment; original valid/invalid fixtures, negative security and deterministic-output tests; R-01/R-02 and static R-03 criteria traced. Runtime AC-03.3 remains open until M4.
 
 ## 4. M3 — Independent native QNX services and bounded probes
 
@@ -167,7 +167,7 @@ Suggested planning windows (not guaranteed completion dates): 1–2 Dec foundati
 - REV-04: source-ordered allowlisted plan with explicit BootLens readiness annotations and operation provenance; no hidden barriers or reorder.
 - REV-05: retain actual feasibility observations and logs in the local record only; publication clearance remains open.
 - Native named IPC, real post-start completion, exact installed mkifs grammar and serial-only boot still require the listed spikes. Pin validated dependencies; no mandatory frontend packages.
-- M1.8 remains unchecked until developer reviews and approves these revised files.
+- M1.8 approval recorded by the developer at the M2 checkpoint.
 
 ## 13. Completion log convention
 
