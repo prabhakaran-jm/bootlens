@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bootlens"
+version = "0.1.0"
+description = "Local QNX startup verification tooling (development scaffold)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["PyYAML==6.0.4"]
+
+[project.scripts]
+bootlens = "bootlens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "--strict-markers --strict-config"

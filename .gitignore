@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+build/
+dist/
+
+# Node.js
+node_modules/
+.npm/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+bootlens_qnx*
+known_hosts*
+hosts.yml
+*.lic
+*.license
+
+# QNX SDK and generated artifacts
+qnx800/
+qnx-sdk/
+*.ifs
+*.img
+*.vmdk
+*.qcow2
+*.iso
+*.bin
+*.o
+*.a
+*.so
+*.elf
+
+# Private execution data
+output/
+runs/
+evidence/
+artifacts/
+.bootlens/
+bootlens-local/
+*.log
+*.pid
