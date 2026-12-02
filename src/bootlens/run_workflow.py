@@ -11,6 +11,7 @@ from .contracts import ContractError
 from .evidence import EvidenceError, create_evidence, verify_evidence
 from .image_builder import BuildError, build_image
 from .preflight import PreflightError, preflight
+from .sdk_identity import SDKIdentityError
 from .run_workspace import WorkspaceError
 from .vm_runner import RunnerError, run_vm
 
@@ -39,6 +40,8 @@ def _error_code(exc, stage):
         return 'INVALID_PATH'
     if isinstance(exc, ManifestError):
         return 'INVALID_PLAN' if stage == 'prepare' else 'INVALID_EVIDENCE'
+    if isinstance(exc, SDKIdentityError):
+        return 'INCOMPATIBLE_COMPARISON'
     if isinstance(exc, ArtifactError):
         return 'ARTIFACT_MISMATCH'
     if isinstance(exc, (BuildError, RunnerError, PreflightError, OSError)):

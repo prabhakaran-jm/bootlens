@@ -13,6 +13,7 @@ import uuid
 from .execution_plan import build_plan
 from .preflight import preflight, SDK_TOOLS, HOST_TOOLS
 from .run_plan import bind_run_plan
+from .sdk_identity import validate_identity, SDKIdentityError
 from .run_workspace import RunWorkspace, create_workspace, write_private
 from .workspace import (FileSnapshot, InputSnapshot, _read_file, canonical_json,
                         sha256_bytes, snapshot_inputs)
@@ -82,14 +83,15 @@ def _environment(value: dict) -> dict:
     """Only allowlisted metadata; not a proof of SDK identity or attestation."""
     _fields(value, ('host', 'sdk', 'tools', 'acceleration'))
     host = _fields(value['host'], ('system', 'machine', 'kernel', 'python'))
-    sdk = _fields(value['sdk'], ('host', 'target', 'package_version'))
+    sdk = value['sdk']
+    _fields(sdk, ('host', 'target', 'package_version', 'identity') if type(sdk) is dict and 'identity' in sdk else ('host', 'target', 'package_version'))
     tools = _fields(value['tools'], SDK_TOOLS + HOST_TOOLS)
     for v in host.values():
         _text(v)
     if host['system'] != 'Linux' or host['machine'] != 'x86_64' or not host['python'].startswith('3.12.'):
         raise ManifestError('Unsupported host environment')
-    for k, v in sdk.items():
-        _text(v, path=k in ('host', 'target'))
+    for k in ('host', 'target', 'package_version'):
+        _text(sdk[k], path=k in ('host', 'target'))
     for name, tool in tools.items():
         _fields(tool, ('path', 'version'))
         _text(tool['path'], path=True)
@@ -101,6 +103,11 @@ def _environment(value: dict) -> dict:
             type(accel['api_version']) is not int or accel['api_version'] != 12 or
             accel['method'] != 'create_vm_and_vcpu_no_guest_execution'):
         raise ManifestError('KVM initialisation required')
+    if 'identity' in sdk:
+        try:
+            validate_identity(sdk, tools)
+        except SDKIdentityError as exc:
+            raise ManifestError(str(exc)) from exc
     return json.loads(canonical_json(value))
 
 
@@ -112,7 +119,9 @@ def environment_from_preflight(report: dict) -> dict:
             report.get('runtime_verified') is not False or report.get('release_authorised') is not False):
         raise ManifestError('Successful host preflight required')
     checks = report.get('checks')
-    if type(checks) is not list or len(checks) != len(CHECKS):
+    sdk = report.get('sdk')
+    expected_checks = CHECKS | {'sdk_identity'} if type(sdk) is dict and 'identity' in sdk else CHECKS
+    if type(checks) is not list or len(checks) != len(expected_checks):
         raise ManifestError('Incomplete preflight checks')
     names = set()
     for check in checks:
@@ -120,7 +129,7 @@ def environment_from_preflight(report: dict) -> dict:
         if type(check['check']) is not str or check['status'] != 'PASS':
             raise ManifestError('Failed preflight check')
         names.add(check['check'])
-    if names != CHECKS:
+    if names != expected_checks:
         raise ManifestError('Unexpected preflight checks')
     return _environment({k: report.get(k) for k in ('host', 'sdk', 'tools', 'acceleration')})
 

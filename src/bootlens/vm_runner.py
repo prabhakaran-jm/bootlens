@@ -9,6 +9,7 @@ from .build_manifest import verify_prepared, environment_from_preflight
 from .process_runner import capture, LOG_CAP, LINE_CAP
 from .run_workspace import _root_fd, write_private
 from .workspace import canonical_json
+from .sdk_identity import verify_live_tools
 
 
 class RunnerError(RuntimeError):
@@ -27,6 +28,8 @@ def run_vm(repo_root: Path, run_path: Path, report: dict, *, env=None):
         pass
     if environment_from_preflight(report) != prepared.manifest['environment']:
         raise RunnerError('Runtime environment differs from prepared manifest')
+    env = dict(os.environ if env is None else env)
+    verify_live_tools(prepared.manifest['environment'],env)
     artifacts = verify_artifacts(root)
     timeout = prepared.manifest['build_policy']['boot_timeout_seconds']
     identity = {k: prepared.binding[k] for k in ('run_id','manifest_sha256')}
@@ -39,7 +42,7 @@ def run_vm(repo_root: Path, run_path: Path, report: dict, *, env=None):
               'runtime_verified':False, 'release_authorised':False, 'variant':prepared.manifest['variant'],
               'workspace':str(root), 'capture':None, 'postlaunch_integrity':False}
     try:
-        result['capture'] = capture(artifacts['launch_argv'], root, dict(os.environ if env is None else env),
+        result['capture'] = capture(artifacts['launch_argv'], root, env,
                                     root/'serial.log', root/'qemu.stderr.log', timeout=timeout, identity=identity)
         for name, field in (('serial.log','serial_sha256'),('qemu.stderr.log','diagnostic_sha256')):
             result[field] = _digest(root/name)
@@ -50,6 +53,7 @@ def run_vm(repo_root: Path, run_path: Path, report: dict, *, env=None):
             if disk['size_bytes'] != artifacts['initial_disk']['size_bytes']:
                 raise RunnerError('Runtime disk size changed')
             result['final_disk_sha256'] = disk['sha256']
+            verify_live_tools(prepared.manifest['environment'],env)
             result['postlaunch_integrity'] = True
         if result['capture']['outcome']=='completed' and result['capture']['cleanup']=='COMPLETE' and result['postlaunch_integrity']:
             result.update(status='CAPTURED',exit_code=0)

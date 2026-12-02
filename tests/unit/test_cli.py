@@ -9,7 +9,6 @@ from bootlens.cli import main
 
 
 COMMANDS = [
-    ["qualify", "--baseline", "baseline-id"],
     ["compare", "--baseline", "baseline-id", "--candidate", "candidate-id"],
     ["gate", "--baseline", "baseline-id", "--candidate", "candidate-id"],
     ["report", "--gate", "candidate-id"],

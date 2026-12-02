@@ -13,6 +13,7 @@ from .image_builder import _command, _digest, _file, inspect_build
 from .run_workspace import _root_fd, write_private
 from .serial_spike import assert_offline, copy_image, MAX_IMAGE
 from .workspace import canonical_json
+from .sdk_identity import verify_live_tools
 
 DESCRIPTOR = 'build/output/disk-qemu.vmdk'
 BASE = 'build/output/disk-qemu'
@@ -260,6 +261,7 @@ def prepare_artifacts(repo_root: Path, run_path: Path, report: dict, *, env=None
     size=descriptor_size(root)
     write_private(root/'artifact-start.json',canonical_json(prepared.binding))
     env=dict(os.environ if env is None else env)
+    verify_live_tools(prepared.manifest['environment'],env)
     info, compare=_commands(prepared)
     _command(info[0],root,env,root/info[1],info[2])
     _file(root/LOGS[0],4*1024*1024)
@@ -274,5 +276,6 @@ def prepare_artifacts(repo_root: Path, run_path: Path, report: dict, *, env=None
     if stat.S_IMODE((root/DISK).stat().st_mode)!=0o600:
         raise ArtifactError('Initial disk is not private')
     result=_expected(prepared,files,build_sha,layout,_logs(root))
+    verify_live_tools(prepared.manifest['environment'],env)
     write_private(root/'artifacts.json',canonical_json(result))
     return verify_artifacts(root)
