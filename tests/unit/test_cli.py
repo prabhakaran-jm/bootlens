@@ -9,8 +9,6 @@ from bootlens.cli import main
 
 
 COMMANDS = [
-    ["preflight"],
-    ["run", "--contract", "contract.yaml", "--startup", "startup.build", "--variant", "baseline"],
     ["qualify", "--baseline", "baseline-id"],
     ["compare", "--baseline", "baseline-id", "--candidate", "candidate-id"],
     ["gate", "--baseline", "baseline-id", "--candidate", "candidate-id"],
@@ -41,7 +39,10 @@ def test_scaffold_json_error(args, capsys):
 def test_invalid_arguments(args, capsys):
     assert main(args) == 2
     out, err = capsys.readouterr()
-    assert out == ""
+    if args and args[0] == "run":
+        assert "CANDIDATE_READINESS: ERROR" in out
+    else:
+        assert out == ""
     assert "INVALID_ARGUMENTS" in err
 
 
@@ -57,7 +58,7 @@ def test_invalid_json_arguments(capsys):
 def test_module_help():
     result = subprocess.run([sys.executable, "-m", "bootlens", "--help"], capture_output=True, text=True, timeout=10)
     assert result.returncode == 0
-    for name in ["analyse", *(args[0] for args in COMMANDS)]:
+    for name in ["analyse", "preflight", "run", *(args[0] for args in COMMANDS)]:
         assert name in result.stdout
 
 

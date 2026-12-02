@@ -1,6 +1,6 @@
 # Testing BootLens
 
-## Host regression tests (M2.7)
+## Host regression tests (M4.10)
 
 Activate the virtual environment and install using README.md. Run:
 
@@ -11,7 +11,7 @@ bootlens --help
 python -m pytest -q
 ```
 
-Expected: package version 0.1.0 and all collected tests passing. Verify the six remaining unimplemented commands return 2, including `gate`, with no release authorisation. Static analysis tests exercise selected inputs and diagnostics only; they do not verify native readiness, runtime evidence validation or release policy. JSON fixtures are synthetic, not actual QNX evidence.
+Expected: package version 0.1.0 and all collected tests passing. Verify the four remaining unimplemented commands (`qualify`, `compare`, `gate`, `report`) return 2, with no release authorisation. Static analysis tests exercise selected inputs and diagnostics only. Execution CLI tests exercise real host orchestration with simulated SDK and guest transport boundaries; their fixtures are synthetic, not actual QNX evidence. An actual CLI run is separately opt-in; see schemas/execution-cli-v1.md.
 
 ## Future test layers
 
