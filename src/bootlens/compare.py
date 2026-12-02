@@ -135,8 +135,13 @@ def compare(baseline_path, candidate_path):
         code, message = exc.code, str(exc)
     except (OSError, ValueError, TypeError, KeyError, RuntimeError, OverflowError, RecursionError) as exc:
         code, message = 'INVALID_EVIDENCE', str(exc) or type(exc).__name__
+    return comparison_error(_requested_id(baseline_path), _requested_id(candidate_path), code, message)
+
+
+def comparison_error(baseline_id, candidate_id, code, message):
+    """Error-only comparison envelope for CLI input failures."""
     return {'schema_version': 1, 'scope': 'comparison_only', 'status': 'ERROR', 'exit_code': 2,
-            'baseline_run_id': _requested_id(baseline_path), 'candidate_run_id': _requested_id(candidate_path),
+            'baseline_run_id': baseline_id, 'candidate_run_id': candidate_id,
             'qualification': 'UNKNOWN', 'compatibility': 'UNKNOWN',
             'baseline_readiness': 'ERROR', 'candidate_readiness': 'ERROR',
             'runtime_verified': False, 'release_authorised': False, 'services': [],

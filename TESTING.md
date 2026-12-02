@@ -1,6 +1,6 @@
 # Testing BootLens
 
-## Host regression tests (M4.10)
+## Host regression tests (M5.4)
 
 Activate the virtual environment and install using README.md. Run:
 
@@ -11,7 +11,7 @@ bootlens --help
 python -m pytest -q
 ```
 
-Expected: package version 0.1.0 and all collected tests passing. Verify the four remaining unimplemented commands (`qualify`, `compare`, `gate`, `report`) return 2, with no release authorisation. Static analysis tests exercise selected inputs and diagnostics only. Execution CLI tests exercise real host orchestration with simulated SDK and guest transport boundaries; their fixtures are synthetic, not actual QNX evidence. An actual CLI run is separately opt-in; see schemas/execution-cli-v1.md.
+Expected: package version 0.1.0 and all collected tests passing. Verify `report` remains unimplemented (exit 2). Qualification, comparison and gate CLI tests exercise simulated local execution records and real subprocess exit status, not actual QNX boots. The gate persists candidate-scoped verdicts only; its current command exit code is authoritative. Static analysis tests exercise selected inputs and diagnostics only. Execution CLI tests exercise real host orchestration with simulated SDK and guest transport boundaries; their fixtures are synthetic, not actual QNX evidence. An actual CLI run is separately opt-in; see schemas/execution-cli-v1.md.
 
 ## Future test layers
 
