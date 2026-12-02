@@ -219,6 +219,7 @@ def build_image(repo_root: Path, run_path: Path, report: dict, *, env: dict[str,
     for filename in ('disk-qemu.vmdk', 'disk-qemu'):
         _file(build/'output'/filename)
     ifs_sha = _digest(ifs)
+    disk_sources = {name: _digest(build/'output'/name) for name in ('disk-qemu.vmdk', 'disk-qemu')}
     run([tools['dumpifs']['path'], '-vv', 'output/ifs.bin'], 'inspection/ifs-listing.txt', 60)
     run([tools['dumpifs']['path'], '-d', str(extracted),
          *(arg for name in FILES for arg in ('-f', 'proc/boot/'+name)), 'output/ifs.bin'],
@@ -228,13 +229,15 @@ def build_image(repo_root: Path, run_path: Path, report: dict, *, env: dict[str,
         raise BuildError('Compiled binary changed during image build')
     if _digest(ifs) != ifs_sha or verify_prepared(root) != prepared:
         raise BuildError('IFS or retained inputs changed during build')
+    if any(_digest(build/'output'/n) != h for n, h in disk_sources.items()):
+        raise BuildError('Disk source changed during image inspection')
     for name, expected in [('ifs_files.bootlens', '\n'.join(mappings)+'\n'), ('post_start.bootlens', INVOCATION+'\n')]:
         if _text(snippets/name) != expected:
             raise BuildError('Generated snippet changed during build')
     result = {'schema_version': 1, 'scope': 'image_build_only', 'status': 'PASS', 'exit_code': 0,
               'runtime_verified': False, 'release_authorised': False,
               **prepared.binding, 'workspace': str(root), 'variant': manifest['variant'],
-              'ifs_sha256': ifs_sha, 'embedded_files': embedded,
+              'ifs_sha256': ifs_sha, 'disk_sources': disk_sources, 'embedded_files': embedded,
               'generated_scripts': {n: _digest(build/'output/build'/n) for n in ('ifs.build', 'startup.sh', 'post_startup.sh')},
               'commands': commands, 'source_plan_sha256': manifest['plan_manifest_sha256'],
               'disk_layout': 'descriptor_and_extent_pending_artifact_validation'}
