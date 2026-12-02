@@ -7,15 +7,12 @@ import json
 import os
 from pathlib import Path
 import re
-import selectors
-import signal
 import stat
-import subprocess
-import time
 
 from .build_manifest import (VARIANTS, PreparedRun, environment_from_preflight,
                              prepare_run, verify_prepared)
 from .preflight import preflight, _elf_x86_64
+from .process_runner import capture
 from .run_workspace import _root_fd, write_private
 from .workspace import canonical_json
 
@@ -49,55 +46,10 @@ def _text(path: Path) -> str:
 
 
 def _command(argv: list[str], cwd: Path, env: dict[str, str], log: Path, timeout: float) -> None:
-    """Trusted tools, bounded combined logs, dedicated group, no shell or stdin."""
-    data = bytearray()
-    p = None
-    try:
-        p = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             start_new_session=True, umask=0o077)
-        deadline = time.monotonic() + timeout
-        with selectors.DefaultSelector() as selector:
-            assert p.stdout is not None
-            selector.register(p.stdout, selectors.EVENT_READ)
-            while selector.get_map():
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise BuildError('Build tool timed out: ' + log.name)
-                for key, _ in selector.select(remaining):
-                    chunk = os.read(key.fd, 8192)
-                    if not chunk:
-                        selector.unregister(key.fileobj)
-                    else:
-                        available = OUTPUT_CAP - len(data)
-                        data.extend(chunk[:available])
-                        if len(chunk) > available:
-                            raise BuildError('Build tool output limit: ' + log.name)
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise BuildError('Build tool timed out: ' + log.name)
-            try:
-                rc = p.wait(timeout=remaining)
-            except subprocess.TimeoutExpired as exc:
-                raise BuildError('Build tool timed out: ' + log.name) from exc
-            if rc:
-                raise BuildError(f'Build tool exited {rc}: {log.name}')
-    finally:
-        try:
-            if p is not None:
-                if p.returncode is None:
-                    try:
-                        os.killpg(p.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    try:
-                        p.wait(timeout=2)
-                    except subprocess.TimeoutExpired as exc:
-                        raise BuildError('Build tool cleanup unconfirmed') from exc
-                if p.stdout:
-                    p.stdout.close()
-        finally:
-            write_private(log, bytes(data))
+    """Use the shared owned-session runner for build and inspection tools."""
+    result = capture(argv, cwd, env, log, timeout=timeout, cap=OUTPUT_CAP)
+    if result['outcome'] != 'completed' or result['cleanup'] != 'COMPLETE':
+        raise BuildError(f'{result["error"] or result["cleanup_error"]}: {log.name}')
 
 
 def mapping_lines(prepared: PreparedRun) -> tuple[str, ...]:
