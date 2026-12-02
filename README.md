@@ -61,7 +61,7 @@ bootlens --help
 python -m pytest -q
 ```
 
-No QNX SDK is needed for the host smoke tests. Native and actual execution tests require a separately licensed QNX SDP and local QEMU environment.
+Run `python scripts/test_all.py` for the complete host aggregate (requires Linux and a system C compiler). GitHub Actions uses the same host-only suite; actual native tests require explicit opt-in, a separately licensed QNX SDP and a dedicated local guest. See [TESTING.md](TESTING.md) for commands and evidence boundaries.
 
 ## Boundaries
 

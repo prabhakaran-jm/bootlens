@@ -1,6 +1,6 @@
 # Testing BootLens
 
-## Host regression tests (M5.4)
+## Host regression tests (M5.5)
 
 Activate the virtual environment and install using README.md. Run:
 
@@ -13,9 +13,26 @@ python -m pytest -q
 
 Expected: package version 0.1.0 and all collected tests passing. Verify `report` remains unimplemented (exit 2). Qualification, comparison and gate CLI tests exercise simulated local execution records and real subprocess exit status, not actual QNX boots. The gate persists candidate-scoped verdicts only; its current command exit code is authoritative. Static analysis tests exercise selected inputs and diagnostics only. Execution CLI tests exercise real host orchestration with simulated SDK and guest transport boundaries; their fixtures are synthetic, not actual QNX evidence. An actual CLI run is separately opt-in; see schemas/execution-cli-v1.md.
 
-## Future test layers
+## Host CI and aggregate tests (M5.5)
 
-Host unit tests must not require the SDK. Native and end-to-end tests will be opt-in and require a licensed local QNX environment. A skipped native test is not a native pass. Keep real execution artifacts outside Git. Record commands, actual results, source commit and limitations in the private engineering record.
+Use Linux, Python 3.12 and a system C compiler (`cc`). Install pinned `requirements-dev.txt` and the editable package as in README.md. Run from the repository root:
+
+```bash
+python scripts/test_all.py
+```
+
+This runs the full host pytest suite in an isolated environment (no inherited QNX settings, guest credentials, work root or pytest selection flags), checks the JUnit counts and rejects failed, skipped or empty suites. It then compiles and validates the portable Linux protocol and supervisor tests (229 checks and 29 scenarios). The aggregate exits 0 only if all expected host checks pass, with `NATIVE_TESTS: NOT_RUN` when no native opt-in is supplied. The temporary host workspace is removed. GitHub Actions runs the same host-only command on Ubuntu 24.04 using Python 3.12 and pinned development dependencies; the action revisions are pinned to commit SHAs, repository permissions are read-only, no actual SDK/guest access or artifact upload is configured. Hosted success is host evidence only.
+
+For actual native tests, source the licensed local SDK and use a dedicated, already-running QNX 8 x86-64 guest with the verified SSH host key. Explicitly opt in (substitute your private work root, guest IP and private key path):
+
+```bash
+python scripts/test_all.py --confirm-local-qnx \
+  --work-root "$BOOTLENS_WORK_ROOT" \
+  --guest-ip "$BOOTLENS_QNX_IP" \
+  --ssh-key "$BOOTLENS_SSH_KEY"
+```
+
+The native stage runs only after host success and delegates to the existing M3 checkpoint. It verifies expected statuses, reasons, responses, cleanup and source/evidence ledgers. A missing completion marker or nonzero child exit makes the aggregate fail; a failing expected readiness case is successful only when its exact expected observations match. Native logs remain private outside Git. Do not run concurrently or use a production guest. Do not pipe through unguarded `tee`. For CI release acceptance, consume the current `bootlens gate` exit code (0/1/2), not the aggregate test runner status. Actual startup/release acceptance remains M5.6. No QNX evaluation evidence may be uploaded or published without clearance.
 
 ## Native readiness checkpoint (M3.9)
 
