@@ -1,12 +1,15 @@
-"""Static analysis CLI; remaining verification commands fail closed."""
+"""Static analysis and controlled local execution CLI; release commands fail closed."""
 
 import argparse
 import json
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from . import __version__
 from .analysis import analyse, analysis_error
+from .build_manifest import VARIANTS
+from .run_workflow import execute_run, host_preflight, run_error, preflight_error
 
 
 class CliError(Exception):
@@ -14,12 +17,16 @@ class CliError(Exception):
 
 
 class Parser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message: str) -> None:
         raise CliError(message)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = Parser(prog="bootlens", description="QNX startup verification (static analysis available)")
+    parser = Parser(prog="bootlens", description="QNX startup verification (local fixture execution; release gate pending)")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, description in (
@@ -40,8 +47,10 @@ def build_parser() -> argparse.ArgumentParser:
                 command.add_argument("--startup", required=True, action="append", help="Selected startup file; repeat for multiple files")
             else:
                 command.add_argument("--startup", required=True)
+        if name in {"preflight", "run"}:
+            command.add_argument("--work-root", help="Absolute private root outside repository (default: BOOTLENS_WORK_ROOT or ~/bootlens-local)")
         if name == "run":
-            command.add_argument("--variant", required=True)
+            command.add_argument("--variant", required=True, choices=tuple(VARIANTS))
         if name in {"qualify", "compare", "gate"}:
             command.add_argument("--baseline", required=True)
         if name in {"compare", "gate"}:
@@ -84,6 +93,29 @@ def emit_analysis(report: dict, json_output: bool) -> int:
     return report["exit_code"]
 
 
+def emit_execution(report: dict, json_output: bool) -> int:
+    if json_output:
+        print(json.dumps(report, sort_keys=True, ensure_ascii=True, allow_nan=False))
+    else:
+        if report['scope'] == 'host_preflight_only':
+            print('PREFLIGHT_STATUS:', report['status'])
+            for check in report['checks']:
+                print('CHECK:', check['check'], check['status'])
+        else:
+            print('CANDIDATE_READINESS:', report['candidate_readiness'])
+            print('RUNTIME_VERIFIED:', str(report['runtime_verified']).lower())
+            print('STAGE:', report['stage'])
+            if report['run_id'] is not None:
+                print('RUN_ID:', report['run_id'])
+        if report['workspace'] is not None:
+            print('WORKSPACE:', report['workspace'])
+        print('RELEASE_AUTHORISED: false')
+    for item in report.get('diagnostics', report.get('checks', [])):
+        if item.get('code') is not None:
+            print(f"bootlens: {item['code']}: {item.get('message', '')}", file=sys.stderr)
+    return report['exit_code']
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     try:
@@ -91,6 +123,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except CliError as exc:
         if args and args[0] == "analyse":
             return emit_analysis(analysis_error("INVALID_ARGUMENTS", str(exc)), "--json" in args)
+        if args and args[0] in {"preflight", "run"}:
+            error = run_error if args[0] == "run" else preflight_error
+            return emit_execution(error("INVALID_ARGUMENTS", str(exc)), "--json" in args)
         return emit_error("INVALID_ARGUMENTS", str(exc), "--json" in args)
     if options.command == "analyse":
         try:
@@ -99,4 +134,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             # CLI boundary: unexpected faults never become static success.
             report = analysis_error("INTERNAL_ERROR", "Unexpected static analysis error")
         return emit_analysis(report, options.json)
+    if options.command == "preflight":
+        return emit_execution(host_preflight(Path.cwd(), options.work_root), options.json)
+    if options.command == "run":
+        return emit_execution(execute_run(Path.cwd(), options.work_root, options.contract,
+                                          options.startup, options.variant), options.json)
     return emit_error("NOT_IMPLEMENTED", f"{options.command} is not implemented; no verification performed", options.json)

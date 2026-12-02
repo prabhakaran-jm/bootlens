@@ -4,7 +4,7 @@ BootLens is a development project for explicit startup dependency and functional
 
 ## Current status
 
-Static analysis is available for the documented limited grammar. All other verification commands deliberately return exit code 2; no release approval is implemented. Help and version commands return 0. No QNX evaluation results are included.
+Static analysis, host preflight and controlled local QNX fixture execution are available. `qualify`, `compare`, `gate` and `report` still return exit code 2; no release approval is implemented. Help and version commands return 0. No QNX evaluation results are included.
 
 ```bash
 bootlens analyse --contract examples/contracts/startup.json --startup examples/startup/healthy.sh --json
@@ -13,6 +13,18 @@ bootlens analyse --contract examples/contracts/startup.json --startup examples/s
 See [static analysis CLI](schemas/static-analysis.md) for scope and exit codes. Static success is not runtime readiness or release approval.
 
 Specifications: [requirements](requirements.md), [design](design.md), [tasks](tasks.md), version 0.2.0.
+
+## Local controlled execution
+
+From the repository root, with the Python 3.12 virtual environment active and your separately licensed QNX SDP 8 environment sourced:
+
+```bash
+export BOOTLENS_WORK_ROOT="$HOME/bootlens-local"
+bootlens preflight --json
+bootlens run --contract examples/contracts/startup.json --startup examples/startup/healthy.sh --variant baseline --json
+```
+
+The private absolute work root must be outside Git (mode 0700, owned by the current user). Its parent must exist. `--work-root` overrides `BOOTLENS_WORK_ROOT`, which overrides `~/bootlens-local`. Each run constructs and boots a fresh image without guest SSH, captures and stops only its owned QEMU instance, and retains evidence outside Git. `candidate_readiness` PASS/0 or FAIL/1 means a verified own-contract outcome; ERROR/2 means invalid or incomplete evidence, invalid input or infrastructure failure. `release_authorised` is always false. See [execution CLI](schemas/execution-cli-v1.md) for registered variants, output and limitations.
 
 ## Host development
 
@@ -28,7 +40,7 @@ bootlens --help
 python -m pytest -q
 ```
 
-No QNX SDK is needed for the host smoke tests. Future native tests require a separately licensed QNX SDP and local QEMU environment.
+No QNX SDK is needed for the host smoke tests. Native and actual execution tests require a separately licensed QNX SDP and local QEMU environment.
 
 ## Boundaries
 
