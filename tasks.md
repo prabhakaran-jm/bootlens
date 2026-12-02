@@ -2,11 +2,11 @@
 
 - Version: 0.2.0 (approved; progress updated)
 - Date: 2026-12-01
-- Milestone: M2.8
+- Milestone: M3.9
 - Requirements: `requirements.md` v0.2.0, SHA-256 `9229ca374cc57047889517b4789593cc93b234e4752fa9d602fce199f3862b6a`
 - Design: `design.md` v0.2.0, SHA-256 `8d84ac72eeb36a1d5104366561ec2cf1b4e4df36384ee286eb706d865c4cef69`
 - Target: licensed QNX SDP 8.0 x86-64, QEMU 8.2.2/KVM, Ubuntu 24.04 WSL2
-- Status: Foundation and static analysis complete; native execution and release verification pending.
+- Status: Foundation, static analysis and native readiness development complete; serial-first boot execution and release verification pending.
 
 ## 1. Execution rules
 
@@ -45,15 +45,15 @@
 
 ## 4. M3 — Independent native QNX services and bounded probes
 
-- [ ] M3.1 [P0] — Spike independent `name_attach`/`name_open` in licensed local guest. **Depends:** M1.11. **Accept:** independently started service discovered by probe without parent PID/chid; verify capabilities, pulses and documented absence errors on installed target. Resolve T1 or revise scope/design before proceeding; no production security changes.
-- [ ] M3.2 [P0] — Implement explicit 16-byte protocol v1 codec in `native/protocol.h` and associated source/tests. **Depends:** M2.1. **Accept:** fixed-width little-endian fields, message type above `_IO_MAX`, request bounds, nonce/version/type/trailer validation, known byte vectors and strict compilation; malformed protocol yields ERROR. (AC-04.5, AC-04.7)
-- [ ] M3.3 [P0] — Implement independent `bl-config` and `bl-worker` fixture services. **Depends:** M3.1, M3.2. **Accept:** healthy, broken, delayed, missing-registration modes; receive union fits pulse/request; distinguish pulse/system/application messages, validate exact request length and clean name detachment; unexpected failures distinct from contract failures. (AC-04.1–04.5)
-- [ ] M3.4 [P0] — Implement `bl-probe` with monotonic discovery and IPC deadlines. **Depends:** M3.1, M3.2. **Accept:** bounded retry/backoff for confirmed absence, check TimerTimeout immediately before MsgSend, validate response and reason, close connection on every path; status 0/1/2; no claim retry loop alone bounds blocked name_open. (AC-04.1–04.7)
-- [ ] M3.5 [P0] — Native build system and protocol/service test harness. **Depends:** M3.3, M3.4. **Accept:** qcc x86-64 with `-Wall -Wextra -Werror`; outputs outside Git; controlled local integration harness runs and validates exit status, expected/actual, reason, timeout and cleanup, not merely exit status.
-- [ ] M3.6 [P0] — Build supervisor child ownership and deadline management. **Depends:** M3.5. **Accept:** bounded child result transport; discovery stall, crash, invalid result and expired supervisor deadline become ERROR; owned TERM/KILL/reap with cleanup reserve, no global process kills. (AC-04.5–04.7; NFR-02)
-- [ ] M3.7 [P0] — Implement allowlisted startup plan and readiness barriers. **Depends:** M2.6, M3.6. **Accept:** exact source-to-plan mapping per design §5.4, declared operation order preserved, reject unmapped waitfor or missing barrier in executable plans, only supported executables/modes, block consumer on observed failed prerequisite, explicit early-launch test fixture, no fake launches, no silent reorder. Validate budget includes cleanup. (AC-03.3; AC-05.2–05.3)
-- [ ] M3.8 [P0] — Implement single-writer guest event protocol and startup supervisor. **Depends:** M3.7, M2.1. **Accept:** run-bound monotonic sequence, strict fields, child stdout cannot inject events, terminal event after cleanup, structured reason/expected/actual, supervisor summaries; match frozen schema and shared fixtures, including run_error, cleanup and exact field rules; controlled output tests. (AC-05.3–05.4; AC-07.1, AC-07.3–07.4)
-- [ ] M3.9 [P0] — Native readiness checkpoint. **Depends:** M3.8. **Accept:** actual QNX healthy/wrong response/missing registration/timeout cases; SEND and REPLY timeout paths, invalid protocol, discovery stall and cleanup tests; separate test expectations from service verdict. M0 results not counted as these tests. (AC-04.1–04.7)
+- [x] M3.1 [P0] — Spike independent `name_attach`/`name_open` in licensed local guest. **Depends:** M1.11. **Accept:** independently started service discovered by probe without parent PID/chid; verify capabilities, pulses and documented absence errors on installed target. Resolve T1 or revise scope/design before proceeding; no production security changes.
+- [x] M3.2 [P0] — Implement explicit 16-byte protocol v1 codec in `native/protocol.h` and associated source/tests. **Depends:** M2.1. **Accept:** fixed-width little-endian fields, message type above `_IO_MAX`, request bounds, nonce/version/type/trailer validation, known byte vectors and strict compilation; malformed protocol yields ERROR. (AC-04.5, AC-04.7)
+- [x] M3.3 [P0] — Implement independent `bl-config` and `bl-worker` fixture services. **Depends:** M3.1, M3.2. **Accept:** healthy, broken, delayed, missing-registration modes; receive union fits pulse/request; distinguish pulse/system/application messages, validate exact request length and clean name detachment; unexpected failures distinct from contract failures. (AC-04.1–04.5)
+- [x] M3.4 [P0] — Implement `bl-probe` with monotonic discovery and IPC deadlines. **Depends:** M3.1, M3.2. **Accept:** bounded retry/backoff for confirmed absence, check TimerTimeout immediately before MsgSend, validate response and reason, close connection on every path; status 0/1/2; no claim retry loop alone bounds blocked name_open. (AC-04.1–04.7)
+- [x] M3.5 [P0] — Native build system and protocol/service test harness. **Depends:** M3.3, M3.4. **Accept:** qcc x86-64 with `-Wall -Wextra -Werror`; outputs outside Git; controlled local integration harness runs and validates exit status, expected/actual, reason, timeout and cleanup, not merely exit status.
+- [x] M3.6 [P0] — Build supervisor child ownership and deadline management. **Depends:** M3.5. **Accept:** bounded child result transport; discovery stall, crash, invalid result and expired supervisor deadline become ERROR; owned TERM/KILL/reap with cleanup reserve, no global process kills. (AC-04.5–04.7; NFR-02)
+- [x] M3.7 [P0] — Implement allowlisted startup plan and readiness barriers. **Depends:** M2.6, M3.6. **Accept:** exact source-to-plan mapping per design §5.4, declared operation order preserved, reject unmapped waitfor or missing barrier in executable plans, only supported executables/modes, block consumer on observed failed prerequisite, explicit early-launch test fixture, no fake launches, no silent reorder. Validate budget includes cleanup. (AC-03.3; AC-05.2–05.3)
+- [x] M3.8 [P0] — Implement single-writer guest event protocol and startup supervisor. **Depends:** M3.7, M2.1. **Accept:** run-bound monotonic sequence, strict fields, child stdout cannot inject events, terminal event after cleanup, structured reason/expected/actual, supervisor summaries; match frozen schema and shared fixtures, including run_error, cleanup and exact field rules; controlled output tests. (AC-05.3–05.4; AC-07.1, AC-07.3–07.4)
+- [x] M3.9 [P0] — Native readiness checkpoint. **Depends:** M3.8. **Accept:** actual QNX healthy/wrong response/missing registration/timeout cases; SEND and REPLY timeout paths, invalid protocol, discovery stall and cleanup tests; separate test expectations from service verdict. M0 results not counted as these tests. (AC-04.1–04.7)
 
 ## 5. M4 — Serial-first QNX execution and evidence
 

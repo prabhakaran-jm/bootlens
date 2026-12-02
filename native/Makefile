@@ -7,3 +7,7 @@ integration:
 	python3 ../scripts/native_harness.py integration
 host-protocol:
 	python3 ../scripts/native_harness.py host-protocol
+
+.PHONY: checkpoint
+checkpoint:
+	python3 ../scripts/native_checkpoint.py
