@@ -2,11 +2,11 @@
 
 - Version: 0.2.0 (approved; progress updated)
 - Date: 2026-12-01
-- Milestone: M5.6
+- Milestone: M6.3
 - Requirements: `requirements.md` v0.2.0, SHA-256 `9229ca374cc57047889517b4789593cc93b234e4752fa9d602fce199f3862b6a`
 - Design: `design.md` v0.2.0, SHA-256 `8d84ac72eeb36a1d5104366561ec2cf1b4e4df36384ee286eb706d865c4cef69`
 - Target: licensed QNX SDP 8.0 x86-64, QEMU 8.2.2/KVM, Ubuntu 24.04 WSL2
-- Status: Core release verification complete; optional offline reporting, reproducibility, publication clearance and submission pending.
+- Status: Core release verification and offline reporting complete; reproducibility, publication clearance and submission pending.
 
 ## 1. Execution rules
 
@@ -81,9 +81,9 @@
 
 ## 7. M6 — Optional offline reporting
 
-- [ ] M6.1 [P1] — Implement offline read-only HTML report from authoritative gate JSON. **Depends:** M5.6. **Accept:** deterministic graph layout, actual vs synthetic/unknown labels, baseline/candidate outcomes, expected/actual/reason, links to source diagnostics, gate matches JSON; HTML escaping, no remote assets/write endpoints/arbitrary commands. (AC-10.1–10.4; NFR-09)
-- [ ] M6.2 [P1] — Rule-based evidence-linked explanations. **Depends:** M6.1. **Accept:** missing dependency/wrong response/timeout suggestions labelled unverified; no automatic modifications; verified correction only via fresh run. (AC-11.1–11.3)
-- [ ] M6.3 [P1] — Reporting checkpoint. **Depends:** M6.2. **Accept:** render actual local A/B/C report, malicious strings escaped, offline and read-only; all P1 claims backed by evidence; otherwise defer M6 and keep CLI demo.
+- [x] M6.1 [P1] — Implement offline read-only HTML report from authoritative gate JSON. **Depends:** M5.6. **Accept:** deterministic graph layout, actual vs synthetic/unknown labels, baseline/candidate outcomes, expected/actual/reason, links to source diagnostics, gate matches JSON; HTML escaping, no remote assets/write endpoints/arbitrary commands. (AC-10.1–10.4; NFR-09)
+- [x] M6.2 [P1] — Rule-based evidence-linked explanations. **Depends:** M6.1. **Accept:** missing dependency/wrong response/timeout suggestions labelled unverified; no automatic modifications; verified correction only via fresh run. (AC-11.1–11.3)
+- [x] M6.3 [P1] — Reporting checkpoint. **Depends:** M6.2. **Accept:** render actual local A/B/C report, malicious strings escaped, offline and read-only; all P1 claims backed by evidence; otherwise defer M6 and keep CLI demo.
 
 ## 8. M7 — Reproducibility, licence clearance and submission
 
