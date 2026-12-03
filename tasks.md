@@ -2,11 +2,11 @@
 
 - Version: 0.2.0 (approved; progress updated)
 - Date: 2026-12-01
-- Milestone: M4.12
+- Milestone: M5.6
 - Requirements: `requirements.md` v0.2.0, SHA-256 `9229ca374cc57047889517b4789593cc93b234e4752fa9d602fce199f3862b6a`
 - Design: `design.md` v0.2.0, SHA-256 `8d84ac72eeb36a1d5104366561ec2cf1b4e4df36384ee286eb706d865c4cef69`
 - Target: licensed QNX SDP 8.0 x86-64, QEMU 8.2.2/KVM, Ubuntu 24.04 WSL2
-- Status: Foundation, static analysis, native readiness and serial-first execution complete; baseline qualification and release verification pending.
+- Status: Core release verification complete; optional offline reporting, reproducibility, publication clearance and submission pending.
 
 ## 1. Execution rules
 
@@ -72,12 +72,12 @@
 
 ## 6. M5 — Baseline comparison and authoritative release gate
 
-- [ ] M5.1 [P0] — Baseline qualification and compatibility policy. **Depends:** M4.9, M4.12. **Accept:** explicit qualify command with QUALIFIED/0, NOT_QUALIFIED/1 and ERROR/2; mandatory distinct baseline; actual healthy evidence, known compatible scenario/contract/schema/arch/fixture/VM/SDK settings; distinct run IDs; missing/invalid/unknown required compatibility blocks; config/image digest may differ. (AC-08.3–08.5)
-- [ ] M5.2 [P0] — Implement comparator and runtime overlay. **Depends:** M5.1, M4.8. **Accept:** per-service PASS-to-FAIL regression, ordering violation, source reference and evidence seq; A/B/C identities preserved, fresh correction distinguished, candidate failure not excused by baseline. (AC-03.3, AC-08.1–08.4)
-- [ ] M5.3 [P0] — Implement pure deterministic gate and gate schema. **Depends:** M5.2. **Accept:** ERROR/2 precedence over incomplete observed failure; complete actual failure FAIL/1; valid satisfied contracts and baseline PASS/0; reject synthetic/missing/incompatible evidence; stable reason ordering and explicit coverage. (AC-09.1–09.4, AC-09.6)
-- [ ] M5.4 [P0] — Integrate `compare`, `qualify` and `gate` CLI. **Depends:** M5.3. **Accept:** gate revalidates retained artifacts/logs, output single JSON object with required fields, atomic verdict persistence, valid JSON on invalid CLI input when requested, stderr human diagnostics, exit status equals verdict. (AC-07.5, AC-08.1–08.5, AC-09.1–09.6)
-- [ ] M5.5 [P0] — Host CI and aggregate test runner. **Depends:** M5.4. **Accept:** pinned host tests on Linux with no SDK; opt-in actual native suite separately labelled; aggregate nonzero for any expectation mismatch (status/reason/response), no unguarded tee; no actual evidence artifact upload by default. (AC-09.5; NFR-01, NFR-06)
-- [ ] M5.6 [P0] — End-to-end release gate checkpoint. **Depends:** M5.5, M4.12. **Accept:** actual A qualifies, B vs A FAIL/1, C vs A PASS/0; D/E/F expected failures under compatible settings; invalid evidence G ERROR/2; repeat same inputs yields identical substantive decision; missing/invalid baseline, malformed records, changed hashes and unexpected runner failures block. All P0 functional criteria have local acceptance evidence or explicit blocker.
+- [x] M5.1 [P0] — Baseline qualification and compatibility policy. **Depends:** M4.9, M4.12. **Accept:** explicit qualify command with QUALIFIED/0, NOT_QUALIFIED/1 and ERROR/2; mandatory distinct baseline; actual healthy evidence, known compatible scenario/contract/schema/arch/fixture/VM/SDK settings; distinct run IDs; missing/invalid/unknown required compatibility blocks; config/image digest may differ. (AC-08.3–08.5)
+- [x] M5.2 [P0] — Implement comparator and runtime overlay. **Depends:** M5.1, M4.8. **Accept:** per-service PASS-to-FAIL regression, ordering violation, source reference and evidence seq; A/B/C identities preserved, fresh correction distinguished, candidate failure not excused by baseline. (AC-03.3, AC-08.1–08.4)
+- [x] M5.3 [P0] — Implement pure deterministic gate and gate schema. **Depends:** M5.2. **Accept:** ERROR/2 precedence over incomplete observed failure; complete actual failure FAIL/1; valid satisfied contracts and baseline PASS/0; reject synthetic/missing/incompatible evidence; stable reason ordering and explicit coverage. (AC-09.1–09.4, AC-09.6)
+- [x] M5.4 [P0] — Integrate `compare`, `qualify` and `gate` CLI. **Depends:** M5.3. **Accept:** gate revalidates retained artifacts/logs, output single JSON object with required fields, atomic verdict persistence, valid JSON on invalid CLI input when requested, stderr human diagnostics, exit status equals verdict. (AC-07.5, AC-08.1–08.5, AC-09.1–09.6)
+- [x] M5.5 [P0] — Host CI and aggregate test runner. **Depends:** M5.4. **Accept:** pinned host tests on Linux with no SDK; opt-in actual native suite separately labelled; aggregate nonzero for any expectation mismatch (status/reason/response), no unguarded tee; no actual evidence artifact upload by default. (AC-09.5; NFR-01, NFR-06)
+- [x] M5.6 [P0] — End-to-end release gate checkpoint. **Depends:** M5.5, M4.12. **Accept:** actual A qualifies, B vs A FAIL/1, C vs A PASS/0; D/E/F expected failures under compatible settings; invalid evidence G ERROR/2; repeat same inputs yields identical substantive decision; missing/invalid baseline, malformed records, changed hashes and unexpected runner failures block. All P0 functional criteria have local acceptance evidence or explicit blocker.
 
 ## 7. M6 — Optional offline reporting
 
