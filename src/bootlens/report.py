@@ -11,6 +11,7 @@ from .compare import compare
 from .evidence import EvidenceError, _atomic_new, _record, _read, RECORD_CAP
 from .gate import gate
 from .qualification import resolve_run
+from .recommendations import suggestions
 from .workspace import canonical_json
 
 
@@ -123,8 +124,20 @@ def render_html(record, comparison=None, *, scenario=None, provenance='unavailab
     else:
         out.append('<section><h2>Runtime comparison</h2><p>UNKNOWN — no verified comparison or dependency coverage. No healthy state is inferred.</p></section>')
     out.append('<section><h2>Gate diagnostics</h2>')
-    for d in record['reasons']:
-        out.append(f'<div class="diag"><strong>{_escape(d["code"])}</strong> · {_escape(d["service_id"])}<p>{_escape(d["message"])}</p><div class="refs">'+ ' · '.join(link(r) for r in d['source_refs'])+'</div></div>')
+    for index, d in enumerate(record['reasons'], 1):
+        out.append(f'<div id="diagnostic-{index}" class="diag"><strong>{_escape(d["code"])}</strong> · {_escape(d["service_id"])}<p>{_escape(d["message"])}</p><div class="refs">'+ ' · '.join(link(r) for r in d['source_refs'])+'</div></div>')
+    out.append('</section><section id="suggested-investigations"><h2>Suggested investigations</h2>')
+    out.append('<p class="muted">Rule-based suggestions only — UNVERIFIED, not verified fixes. No changes are applied. A correction requires a separate fresh candidate run and authoritative gate evaluation.</p>')
+    advice = suggestions(record, provenance=provenance)
+    if advice:
+        for item in advice:
+            out.append(f'<div class="diag" data-suggestion="{item.diagnostic_index}"><p class="warn"><strong>UNVERIFIED SUGGESTION</strong> · {_escape(item.code)} · {_escape(item.service_id)}</p><p>{_escape(item.explanation)}</p><p>{_escape(item.investigation)}</p><p><a href="#diagnostic-{item.diagnostic_index}">Observed diagnostic {item.diagnostic_index}</a></p></div>')
+    elif provenance == 'unavailable' or verdict == 'ERROR':
+        out.append('<p>Comparison unverified; no service correction is suggested. Resolve the evidence or baseline error and rerun the gate.</p>')
+    elif verdict == 'PASS':
+        out.append('<p>No blocking observations to investigate in this candidate. This does not verify any previous suggestion or its causal effect.</p>')
+    else:
+        out.append('<p>No supported investigation rule for the retained blocking diagnostics. Review the authoritative diagnostics.</p>')
     out.append('</section><section><h2>Verified regressions</h2>')
     if provenance=='unavailable':
         out.append('<p>UNKNOWN — regressions cannot be verified.</p>')

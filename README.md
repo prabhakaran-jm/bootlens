@@ -53,7 +53,7 @@ Compare exit 0 means the comparison succeeded, not that the candidate passed. Ga
 bootlens report --gate "$CANDIDATE_ID" --json
 ```
 
-Open the returned private `report_path` locally. Report exit 0 means generation succeeded, even when the displayed gate verdict is FAIL or ERROR. It does not authorise release. The saved gate must match a fresh authoritative evaluation. The report is a historical read-only snapshot, with no remote assets or JavaScript. See [report policy](schemas/report-v1.md). Keep reports private until written publication clearance.
+Open the returned private `report_path` locally. Report exit 0 means generation succeeded, even when the displayed gate verdict is FAIL or ERROR. It does not authorise release. The saved gate must match a fresh authoritative evaluation. The report is a historical read-only snapshot, with no remote assets or JavaScript. Supported blocking diagnostics include evidence-linked, explicitly unverified investigation suggestions. No changes are applied; assess a correction through a fresh run and gate evaluation. See [report policy](schemas/report-v1.md). Keep reports private until written publication clearance.
 
 ## Host development
 

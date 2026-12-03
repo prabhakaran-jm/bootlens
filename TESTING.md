@@ -57,3 +57,7 @@ For read-only full checkpoint revalidation, use `python scripts/abc_checkpoint.p
 ## Offline report (M6.1)
 
 Run `python -m pytest -q tests/unit/test_report.py` for synthetic host-only report tests. The full aggregate also runs them. On an accepted local M5 checkpoint, use `bootlens report --gate <candidate-uuid> --work-root <private-root> --json` after the gate has persisted its decision. Compare embedded gate JSON with the retained `gate.json`, verify SHA-256 and mode 0600, repeat to confirm deterministic output, and open the HTML locally with no network. No new QNX boots are required. Report exit 0 is generation success, not release approval. Preserve actual evidence privately.
+
+## Rule-based investigations (M6.2)
+
+Run `python -m pytest -q tests/unit/test_recommendations.py tests/unit/test_report.py`. Host fixtures verify the five supported rules, unverified labels, exact diagnostic links, unknown/error suppression, successful-candidate behaviour, escaping and unchanged gate JSON. Regenerate reports for the accepted M5.6 candidates without new QNX boots. Compare the retained gate and old report bytes, verify the new report hash and repeat generation. Suggestions are not verified fixes; a separate candidate run is required to assess any proposed change. All actual reports remain private.
