@@ -8,30 +8,6 @@ import pytest
 from bootlens.cli import main
 
 
-COMMANDS = [
-    ["report", "--gate", "candidate-id"],
-]
-
-
-@pytest.mark.parametrize("args", COMMANDS)
-def test_scaffold_command_fails_closed(args, capsys):
-    assert main(args) == 2
-    out, err = capsys.readouterr()
-    assert out == ""
-    assert "NOT_IMPLEMENTED" in err
-
-
-@pytest.mark.parametrize("args", COMMANDS)
-def test_scaffold_json_error(args, capsys):
-    fixture = Path(__file__).resolve().parents[1] / "fixtures/synthetic/scaffold-error.json"
-    expected = json.loads(fixture.read_text(encoding="utf-8"))
-    assert main([*args, "--json"]) == 2
-    out, err = capsys.readouterr()
-    result = json.loads(out)
-    assert {key: result[key] for key in expected} == expected
-    assert err == ""
-
-
 @pytest.mark.parametrize("args", [[], ["unknown"], ["run", "--variant", "baseline"]])
 def test_invalid_arguments(args, capsys):
     assert main(args) == 2
@@ -55,7 +31,7 @@ def test_invalid_json_arguments(capsys):
 def test_module_help():
     result = subprocess.run([sys.executable, "-m", "bootlens", "--help"], capture_output=True, text=True, timeout=10)
     assert result.returncode == 0
-    for name in ["analyse", "preflight", "run", "qualify", "compare", "gate", *(args[0] for args in COMMANDS)]:
+    for name in ["analyse", "preflight", "run", "qualify", "compare", "gate", "report"]:
         assert name in result.stdout
 
 

@@ -14,6 +14,7 @@ from .qualification import qualify_id, qualification_error
 from .compare import comparison_error
 from .gate import gate_error
 from .release_cli import compare_id, gate_id
+from .report import report_id, report_error
 
 
 class CliError(Exception):
@@ -59,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
                 command.add_argument("--startup", required=True, action="append", help="Selected startup file; repeat for multiple files")
             else:
                 command.add_argument("--startup", required=True)
-        if name in {"preflight", "run", "qualify", "compare", "gate"}:
+        if name in {"preflight", "run", "qualify", "compare", "gate", "report"}:
             command.add_argument("--work-root", action=Once, help="Absolute private root outside repository (default: BOOTLENS_WORK_ROOT or ~/bootlens-local)")
         if name == "run":
             command.add_argument("--variant", required=True, choices=tuple(VARIANTS))
@@ -68,7 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
         if name in {"compare", "gate"}:
             command.add_argument("--candidate", required=name != "gate", action=Once)
         if name == "report":
-            command.add_argument("--gate", required=True)
+            command.add_argument("--gate", required=True, action=Once, help="Candidate UUID with saved gate.json")
     return parser
 
 
@@ -157,11 +158,25 @@ def emit_release(report: dict, json_output: bool, *, gate_command: bool) -> int:
     return report['exit_code']
 
 
+def emit_report(result: dict, json_output: bool) -> int:
+    if json_output:
+        print(json.dumps(result, sort_keys=True, ensure_ascii=True, allow_nan=False))
+    elif result['status'] == 'GENERATED':
+        print('REPORT_PATH:', result['report_path'])
+        print('GATE_VERDICT:', result['gate_verdict'])
+        print('Historical report only; not current release authority')
+    if result['status'] == 'ERROR':
+        print(f"bootlens: {result['reason']}: {result['message']}", file=sys.stderr)
+    return result['exit_code']
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     try:
         options = build_parser().parse_args(args)
     except CliError as exc:
+        if args and args[0] == "report":
+            return emit_report(report_error("INVALID_INPUT", str(exc)), "--json" in args)
         if args and args[0] in {"compare", "gate"}:
             is_gate = args[0] == "gate"
             error = gate_error if is_gate else comparison_error
@@ -201,4 +216,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (Exception, KeyboardInterrupt):
             report = error(None, None, "INVALID_INPUT", "Invalid work root or release input")
         return emit_release(report, options.json, gate_command=is_gate)
+    if options.command == "report":
+        try:
+            result = report_id(Path.cwd(), work_root(options.work_root), options.gate)
+        except (Exception, KeyboardInterrupt):
+            result = report_error("INVALID_INPUT", "Invalid report work root or candidate")
+        return emit_report(result, options.json)
     return emit_error("NOT_IMPLEMENTED", f"{options.command} is not implemented; no verification performed", options.json)

@@ -4,7 +4,7 @@ BootLens is a development project for explicit startup dependency and functional
 
 ## Current status
 
-Static analysis, host preflight and controlled local QNX fixture execution are available. `qualify` can validate local baseline eligibility with known SDK metadata. `compare` revalidates both runs, and `gate` makes a scoped local release decision. `report` remains unimplemented and returns exit code 2. Help and version commands return 0. No QNX evaluation results are included.
+Static analysis, host preflight and controlled local QNX fixture execution are available. `qualify` can validate local baseline eligibility with known SDK metadata. `compare` revalidates both runs, and `gate` makes a scoped local release decision. `report` generates a private offline HTML view of a revalidated saved gate. Help and version commands return 0. No QNX evaluation results are included.
 
 ```bash
 bootlens analyse --contract examples/contracts/startup.json --startup examples/startup/healthy.sh --json
@@ -46,6 +46,14 @@ bootlens gate --baseline "$BASELINE_ID" --candidate "$CANDIDATE_ID" --json
 ```
 
 Compare exit 0 means the comparison succeeded, not that the candidate passed. Gate PASS/0 authorises release only for the selected startup contract, FAIL/1 blocks a verified contract failure, and ERROR/2 blocks missing, incompatible or invalid evidence or a persistence failure. CI must consume the current command's exit status directly. Each evaluation revalidates both runs, and the gate atomically publishes `gate.json` in the verified candidate workspace. A saved gate file may be stale after interruption, invalid input, invalid manifest or a write failure; never use it as current release authority. See [release CLI](schemas/release-cli-v1.md).
+
+## Offline reporting
+
+```bash
+bootlens report --gate "$CANDIDATE_ID" --json
+```
+
+Open the returned private `report_path` locally. Report exit 0 means generation succeeded, even when the displayed gate verdict is FAIL or ERROR. It does not authorise release. The saved gate must match a fresh authoritative evaluation. The report is a historical read-only snapshot, with no remote assets or JavaScript. See [report policy](schemas/report-v1.md). Keep reports private until written publication clearance.
 
 ## Host development
 
