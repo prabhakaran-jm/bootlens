@@ -99,6 +99,12 @@ python3 -m venv .venv
 
 source .venv/bin/activate
 
+python -m pip --isolated install \
+  --index-url https://pypi.org/simple \
+  --only-binary=:all: \
+  --no-deps --require-hashes --upgrade \
+  -r requirements-bootstrap.txt
+
 python -m pip install -r requirements-dev.txt
 
 python -m pip install \

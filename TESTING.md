@@ -14,6 +14,18 @@ Historical milestone sections retain their original
 technical scope. Later sections document capabilities
 implemented in subsequent milestones.
 
+## Bootstrap package security
+
+Follow the installation procedure in README.md before running tests.
+
+Install the audited bootstrap pip version using requirements-bootstrap.txt before installing the development dependencies.
+
+The bootstrap requirement pins the pip version and the official wheel SHA-256 checksum. Installation requires a wheel and hash verification.
+
+Verify the installed pip version and run pip check. Do not modify historical acceptance environments or their retained evidence.
+
+Version and hash pinning do not replace periodic dependency vulnerability assessment.
+
 ## Host regression tests (M5.5)
 
 Activate the virtual environment and install using README.md. Run:

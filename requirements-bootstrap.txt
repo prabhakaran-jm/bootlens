@@ -1,0 +1,4 @@
+# Audited bootstrap installer for Python 3.12.
+# Official wheel: pip-26.3-py3-none-any.whl
+# Source: https://pypi.org/project/pip/26.3/
+pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13
