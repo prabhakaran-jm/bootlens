@@ -13,6 +13,7 @@ from .build_manifest import (VARIANTS, PreparedRun, environment_from_preflight,
                              prepare_run, verify_prepared)
 from .preflight import preflight, _elf_x86_64
 from .process_runner import capture
+from .sdk_identity import verify_live_tools
 from .run_workspace import _root_fd, write_private
 from .workspace import canonical_json
 
@@ -128,6 +129,7 @@ def build_image(repo_root: Path, run_path: Path, report: dict, *, env: dict[str,
     if environment != manifest['environment']:
         raise BuildError('Build environment differs from prepared manifest')
     env = dict(os.environ if env is None else env)
+    verify_live_tools(environment, env)
     for key, field in (('QNX_HOST', 'host'), ('QNX_TARGET', 'target')):
         if not env.get(key) or str(Path(env[key]).resolve()) != environment['sdk'][field]:
             raise BuildError('SDK environment changed: ' + key)
@@ -193,6 +195,7 @@ def build_image(repo_root: Path, run_path: Path, report: dict, *, env: dict[str,
               'generated_scripts': {n: _digest(build/'output/build'/n) for n in ('ifs.build', 'startup.sh', 'post_startup.sh')},
               'commands': commands, 'source_plan_sha256': manifest['plan_manifest_sha256'],
               'disk_layout': 'descriptor_and_extent_pending_artifact_validation'}
+    verify_live_tools(environment, env)
     write_private(root/'build-result.json', canonical_json(result))
     return result
 

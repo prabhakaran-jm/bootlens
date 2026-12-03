@@ -1,4 +1,4 @@
-"""Static analysis and controlled local execution CLI; release commands fail closed."""
+"""Local execution, qualification, comparison and release decision CLI."""
 
 import argparse
 import json
@@ -9,11 +9,23 @@ from pathlib import Path
 from . import __version__
 from .analysis import analyse, analysis_error
 from .build_manifest import VARIANTS
-from .run_workflow import execute_run, host_preflight, run_error, preflight_error
+from .run_workflow import execute_run, host_preflight, run_error, preflight_error, work_root
+from .qualification import qualify_id, qualification_error
+from .compare import comparison_error
+from .gate import gate_error
+from .release_cli import compare_id, gate_id
 
 
 class CliError(Exception):
     """Invalid command-line input."""
+
+
+class Once(argparse.Action):
+    """Reject ambiguous repeated release identity/root flags."""
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            raise CliError(f"Repeated argument: {option_string}")
+        setattr(namespace, self.dest, values)
 
 
 class Parser(argparse.ArgumentParser):
@@ -26,7 +38,7 @@ class Parser(argparse.ArgumentParser):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = Parser(prog="bootlens", description="QNX startup verification (local fixture execution; release gate pending)")
+    parser = Parser(prog="bootlens", description="QNX startup verification and scoped local release gate")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, description in (
@@ -47,14 +59,14 @@ def build_parser() -> argparse.ArgumentParser:
                 command.add_argument("--startup", required=True, action="append", help="Selected startup file; repeat for multiple files")
             else:
                 command.add_argument("--startup", required=True)
-        if name in {"preflight", "run"}:
-            command.add_argument("--work-root", help="Absolute private root outside repository (default: BOOTLENS_WORK_ROOT or ~/bootlens-local)")
+        if name in {"preflight", "run", "qualify", "compare", "gate"}:
+            command.add_argument("--work-root", action=Once, help="Absolute private root outside repository (default: BOOTLENS_WORK_ROOT or ~/bootlens-local)")
         if name == "run":
             command.add_argument("--variant", required=True, choices=tuple(VARIANTS))
         if name in {"qualify", "compare", "gate"}:
-            command.add_argument("--baseline", required=True)
+            command.add_argument("--baseline", required=name != "gate", action=Once)
         if name in {"compare", "gate"}:
-            command.add_argument("--candidate", required=True)
+            command.add_argument("--candidate", required=name != "gate", action=Once)
         if name == "report":
             command.add_argument("--gate", required=True)
     return parser
@@ -116,11 +128,46 @@ def emit_execution(report: dict, json_output: bool) -> int:
     return report['exit_code']
 
 
+def emit_qualification(report: dict, json_output: bool) -> int:
+    if json_output:
+        print(json.dumps(report,sort_keys=True,ensure_ascii=True,allow_nan=False))
+    else:
+        print('BASELINE_QUALIFICATION:',report['qualification'])
+        if report['baseline_run_id'] is not None:
+            print('BASELINE_RUN_ID:',report['baseline_run_id'])
+        print('Baseline eligibility only; release not authorised')
+    for reason in report['reasons']:
+        print(f"bootlens: {reason['code']}: {reason['message']}",file=sys.stderr)
+    return report['exit_code']
+
+
+def emit_release(report: dict, json_output: bool, *, gate_command: bool) -> int:
+    if json_output:
+        print(json.dumps(report, sort_keys=True, ensure_ascii=True, allow_nan=False))
+    elif gate_command:
+        print('GATE_VERDICT:', report['verdict'])
+        print('RELEASE_AUTHORISED:', str(report['release_authorised']).lower())
+    else:
+        print('COMPARISON_STATUS:', report['status'])
+        print('CANDIDATE_READINESS:', report['candidate_readiness'])
+        print('REGRESSIONS:', len(report['regressions']))
+        print('RELEASE_AUTHORISED: false')
+    for reason in report['reasons']:
+        print(f"bootlens: {reason['code']}: {reason['message']}", file=sys.stderr)
+    return report['exit_code']
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     try:
         options = build_parser().parse_args(args)
     except CliError as exc:
+        if args and args[0] in {"compare", "gate"}:
+            is_gate = args[0] == "gate"
+            error = gate_error if is_gate else comparison_error
+            return emit_release(error(None, None, "INVALID_INPUT", str(exc)), "--json" in args, gate_command=is_gate)
+        if args and args[0] == "qualify":
+            return emit_qualification(qualification_error(None,"INVALID_INPUT",str(exc)), "--json" in args)
         if args and args[0] == "analyse":
             return emit_analysis(analysis_error("INVALID_ARGUMENTS", str(exc)), "--json" in args)
         if args and args[0] in {"preflight", "run"}:
@@ -139,4 +186,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     if options.command == "run":
         return emit_execution(execute_run(Path.cwd(), options.work_root, options.contract,
                                           options.startup, options.variant), options.json)
+    if options.command == "qualify":
+        try:
+            report = qualify_id(Path.cwd(),work_root(options.work_root),options.baseline)
+        except (Exception,KeyboardInterrupt):
+            report = qualification_error(None,"INVALID_INPUT","Invalid work root or qualification input")
+        return emit_qualification(report,options.json)
+    if options.command in {"compare", "gate"}:
+        is_gate = options.command == "gate"
+        operation = gate_id if is_gate else compare_id
+        error = gate_error if is_gate else comparison_error
+        try:
+            report = operation(Path.cwd(), work_root(options.work_root), options.baseline, options.candidate)
+        except (Exception, KeyboardInterrupt):
+            report = error(None, None, "INVALID_INPUT", "Invalid work root or release input")
+        return emit_release(report, options.json, gate_command=is_gate)
     return emit_error("NOT_IMPLEMENTED", f"{options.command} is not implemented; no verification performed", options.json)

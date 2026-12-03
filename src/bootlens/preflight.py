@@ -14,6 +14,7 @@ import subprocess
 import sys
 import time
 from .run_workspace import WorkspaceError, create_workspace, write_private
+from .sdk_identity import QSC_ENV, SDKIdentityError, collect_identity
 
 SDK_TOOLS = ('qcc', 'mkifs', 'mkqnximage', 'dumpifs')
 HOST_TOOLS = ('qemu-system-x86_64', 'qemu-img')
@@ -165,7 +166,7 @@ def preflight(repo_root: Path, work_root: Path, *, env: dict[str, str] | None = 
         try:
             value = action()
         except (OSError, ValueError, PreflightError) as exc:
-            msg = str(exc) if isinstance(exc, (WorkspaceError, PreflightError)) else f'{type(exc).__name__}: local operation failed'
+            msg = str(exc) if isinstance(exc, (WorkspaceError, PreflightError, SDKIdentityError)) else f'{type(exc).__name__}: local operation failed'
             report['checks'].append({'check': name, 'status': 'ERROR', 'code': 'RUNNER_ERROR', 'message': msg})
             return None
         report['checks'].append({'check': name, 'status': 'PASS'})
@@ -235,6 +236,10 @@ def preflight(repo_root: Path, work_root: Path, *, env: dict[str, str] | None = 
             return True
         if accessible:
             check('kvm_initialisation', kvm)
+    if QSC_ENV in env and scratch and all(x['status'] == 'PASS' for x in report['checks']):
+        def collect():
+            report['sdk'], report['tools'] = collect_identity(report['sdk'], report['tools'], scratch.path, env)
+        check('sdk_identity', collect)
     if all(x['status'] == 'PASS' for x in report['checks']) and scratch:
         report.update(status='PASS', exit_code=0)
     if scratch:

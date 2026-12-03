@@ -9,9 +9,6 @@ from bootlens.cli import main
 
 
 COMMANDS = [
-    ["qualify", "--baseline", "baseline-id"],
-    ["compare", "--baseline", "baseline-id", "--candidate", "candidate-id"],
-    ["gate", "--baseline", "baseline-id", "--candidate", "candidate-id"],
     ["report", "--gate", "candidate-id"],
 ]
 
@@ -35,7 +32,7 @@ def test_scaffold_json_error(args, capsys):
     assert err == ""
 
 
-@pytest.mark.parametrize("args", [[], ["unknown"], ["gate"], ["run", "--variant", "baseline"]])
+@pytest.mark.parametrize("args", [[], ["unknown"], ["run", "--variant", "baseline"]])
 def test_invalid_arguments(args, capsys):
     assert main(args) == 2
     out, err = capsys.readouterr()
@@ -50,15 +47,15 @@ def test_invalid_json_arguments(capsys):
     assert main(["gate", "--json"]) == 2
     out, err = capsys.readouterr()
     result = json.loads(out)
-    assert result["reason"] == "INVALID_ARGUMENTS"
+    assert result["verdict"] == "ERROR"
     assert result["exit_code"] == 2
-    assert err == ""
+    assert "BASELINE_REQUIRED" in err
 
 
 def test_module_help():
     result = subprocess.run([sys.executable, "-m", "bootlens", "--help"], capture_output=True, text=True, timeout=10)
     assert result.returncode == 0
-    for name in ["analyse", "preflight", "run", *(args[0] for args in COMMANDS)]:
+    for name in ["analyse", "preflight", "run", "qualify", "compare", "gate", *(args[0] for args in COMMANDS)]:
         assert name in result.stdout
 
 
