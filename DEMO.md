@@ -436,7 +436,7 @@ and FAIL respectively.
 
 Open the returned report_path locally.
 
-Show the following only after manual acceptance:
+Inspect the following privately after manual acceptance:
 
 - Gate verdict and scoped authorisation.
 - Baseline and candidate identities.
@@ -446,6 +446,16 @@ Show the following only after manual acceptance:
 - Internal evidence and source-reference anchors.
 - Explicitly unverified investigation suggestions.
 - Embedded authoritative gate JSON.
+
+For public demonstrations, use only individually reviewed
+application-specific functional results. Keep complete
+generated HTML reports, embedded gate JSON, private run
+identifiers, execution metadata, image and disk hashes,
+and serial log hashes private.
+
+Do not display restricted SDK content or raw system logs.
+Clearly distinguish retained actual results from live
+execution and synthetic fixtures.
 
 The report is a historical read-only snapshot.
 
