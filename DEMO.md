@@ -448,9 +448,12 @@ Inspect the following privately after manual acceptance:
 - Embedded authoritative gate JSON.
 
 For public demonstrations, use only individually reviewed
-application-specific functional results. Keep complete
-generated HTML reports, embedded gate JSON, private run
-identifiers, execution metadata, image and disk hashes,
+application-specific functional results. BootLens-generated
+baseline and candidate run UUIDs may remain visible in
+reviewed screenshots and demonstration recordings.
+
+Keep complete generated HTML reports, embedded gate JSON,
+other private execution metadata, image and disk hashes,
 and serial log hashes private.
 
 Do not display restricted SDK content or raw system logs.
