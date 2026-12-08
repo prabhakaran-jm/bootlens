@@ -19,6 +19,7 @@ jobs:
       - name: Install pinned host dependencies
         run: |
           python -m venv .venv
+          .venv/bin/python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes --upgrade -r requirements-bootstrap.txt
           .venv/bin/python -m pip install -r requirements-dev.txt
           .venv/bin/python -m pip install --no-build-isolation --no-deps -e .
           .venv/bin/python -m pip check

@@ -60,3 +60,59 @@ artifacts/
 bootlens-local/
 *.log
 *.pid
+
+# Publication security hardening (M7.4)
+
+# Additional credential files
+credentials.json
+client_secret*.json
+service-account*.json
+secrets.json
+
+# Additional virtual disk and binary formats
+*.qcow
+*.vdi
+*.vhd
+*.vhdx
+*.exe
+*.dll
+*.dylib
+
+# Copied private execution records
+gate.json
+summary.json
+checkpoint-checksums.sha256
+source-checksums.sha256
+source-commit.txt
+preflight-cli.json
+report-*.html
+*-acceptance.json
+
+# Private evaluation and publication directories
+checkpoints/
+reports/
+screenshots/
+recordings/
+demo-assets/
+publication-assets/
+
+# Recorded demonstration assets
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+screenshot*.png
+screenshot*.jpg
+screenshot*.jpeg
+screenshot*.webp
+
+# Archives and exported bundles
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.xz
+*.7z
+*.rar

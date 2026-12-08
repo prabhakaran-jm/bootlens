@@ -16,7 +16,7 @@ check() {
     [ "$rc" -eq "$want" ] || ok=0
     [ "$(grep -c '^PROBE_RESULT ' "$label.probe.log")" -eq 1 ] || ok=0
     grep -Fq "$prefix" "$label.probe.log" || ok=0
-    # Installed QNX 8 guest returned ETIMEDOUT=260 in M3.1. Require genuine kernel timeout.
+    # QNX 8 target-specific ETIMEDOUT expectation: 260. Require genuine kernel timeout.
     if [ "$reason" = IPC_TIMEOUT ]; then grep -Fq '"errno":260}' "$label.probe.log" || ok=0; fi
     count=$(grep -c '^PROBE_DISCOVERED$' "$label.probe.log")
     if [ "$found" = true ]; then [ "$count" -eq 1 ] || ok=0; else [ "$count" -eq 0 ] || ok=0; fi
